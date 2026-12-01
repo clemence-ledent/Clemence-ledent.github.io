@@ -18,16 +18,16 @@
 
     <!-- Social Media Preview Tags (Open Graph) -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://clemence-ledent.github.io/"> 
+    <meta property="og:url" content="https://clemenceledent.be/"> 
     <meta property="og:title" content="Clémence Ledent">
     <meta property="og:description" content="exploring social situations and spaces.">
-    <meta property="og:image" content="https://clemence-ledent.github.io/images/boke-kaas-1-website.jpg">
+    <meta property="og:image" content="https://clemenceledent.be/images/boke-kaas-1-website.jpg">
 
     <!-- Twitter Card Tags -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Clémence Ledent">
     <meta name="twitter:description" content="Clémence Ledent">
-    <meta name="twitter:image" content="https://clemenceledent.github.io/images/boke-kaas-1-website.jpg">
+    <meta name="twitter:image" content="https://clemenceledent.be/images/boke-kaas-1-website.jpg">
 
     <style>
         /* ==========================================================================
@@ -709,7 +709,6 @@
             const rightImg = document.getElementById('text-viewer-right');
             const aligner = document.getElementById('text-right-aligner');
 
-            // Apply specific class for booklet layout sizing and alignment
             if (config.type === 'booklet') {
                 leftImg.classList.add('booklet-frame');
                 rightImg.classList.add('booklet-frame');
@@ -720,7 +719,6 @@
                 if (aligner) aligner.classList.remove('booklet-aligner');
             }
 
-            // Apply or remove border class based on configuration
             if (config.border) {
                 leftImg.classList.remove('no-border');
                 rightImg.classList.remove('no-border');
@@ -730,13 +728,11 @@
             }
 
             if (config.type === 'single') {
-                // For single page display setup (one page at a time)
                 leftImg.style.display = 'none';
                 rightImg.style.visibility = 'visible';
                 rightImg.style.display = 'block';
                 rightImg.src = `${config.folder}/${currentTextPageIndex}.png`;
             } else {
-                // For booklet display setup (spread with page 1 & final page standalone handling)
                 if (currentTextPageIndex === 1) {
                     leftImg.style.visibility = 'hidden';
                     leftImg.style.display = 'block';
@@ -940,21 +936,27 @@
             }
         }
 
+        /* Clean URL Path Handler (without '#') */
         function updateHash(mainTab, subKey = null, subSubKey = null) {
+            let targetPath = '/';
+
             if (mainTab === 'Works' && subKey) {
                 const workIndex = workKeys.indexOf(subKey);
-                window.location.hash = '#' + (workIndex !== -1 ? workIndex + 1 : subKey);
-            } else {
-                let hash = '#' + mainTab.toLowerCase().replace(/\s+/g, '-');
+                targetPath = '/works/' + (workIndex !== -1 ? workIndex + 1 : subKey);
+            } else if (mainTab) {
+                const baseSlug = mainTab.toLowerCase().replace(/\s+/g, '-');
+                targetPath = '/' + baseSlug;
                 if (subKey) {
                     if (mainTab === 'Collaborative projects') {
-                        hash += '-' + subKey;
-                        if (subSubKey) hash += '-' + subSubKey;
+                        targetPath += '-' + subKey + (subSubKey ? '-' + subSubKey : '');
                     } else {
-                        hash += '-' + subKey;
+                        targetPath += '/' + subKey;
                     }
                 }
-                window.location.hash = hash;
+            }
+
+            if (window.location.pathname !== targetPath) {
+                window.history.replaceState(null, '', targetPath);
             }
         }
 
@@ -1188,37 +1190,52 @@
             }
         };
 
-        function parseHashAndNavigate() {
-            const hash = window.location.hash.substring(1);
-            if (!hash) return;
+        function resolveWorkKeyFromSlug(slug) {
+            if (!slug) return null;
+            if (/^\d+$/.test(slug)) {
+                const idx = parseInt(slug, 10) - 1;
+                return workKeys[idx] || null;
+            }
+            return workKeys.includes(slug) ? slug : null;
+        }
 
-            if (hash === 'contact') {
+        function parseHashAndNavigate() {
+            const cleanPath = window.location.pathname.replace(/^\/+|\/+$/g, '');
+            const rawHash = window.location.hash.replace(/^#/, '');
+            const route = cleanPath || rawHash;
+            if (!route) return;
+
+            const parts = route.split('/').filter(Boolean);
+
+            if (parts[0] === 'contact') {
                 activateTab('Contact');
-            } else if (hash === 'works') {
-                activateTab('Works');
-            } else if (/^\d+$/.test(hash)) {
-                const idx = parseInt(hash, 10) - 1;
-                if (workKeys[idx]) activateTab('Works', workKeys[idx]);
-            } else if (workKeys.includes(hash)) {
-                activateTab('Works', hash);
-            } else if (hash.startsWith('works-')) {
-                const sub = hash.replace('works-', '');
-                let workKey = sub;
-                if (!isNaN(sub)) {
-                    const idx = parseInt(sub) - 1;
-                    if (workKeys[idx]) workKey = workKeys[idx];
+            } else if (parts[0] === 'works') {
+                const workKey = resolveWorkKeyFromSlug(parts[1]);
+                if (workKey) {
+                    activateTab('Works', workKey);
+                } else {
+                    activateTab('Works');
                 }
+            } else if (/^\d+$/.test(parts[0])) {
+                const workKey = resolveWorkKeyFromSlug(parts[0]);
+                if (workKey) activateTab('Works', workKey);
+            } else if (workKeys.includes(parts[0])) {
+                activateTab('Works', parts[0]);
+            } else if (parts[0].startsWith('works-')) {
+                const sub = parts[0].replace('works-', '');
+                const workKey = resolveWorkKeyFromSlug(sub) || sub;
                 activateTab('Works', workKey);
-            } else if (hash === 'collaborative-projects' || hash === 'collaborative' || hash === 'collab') {
-                activateTab('Collaborative projects');
-            } else if (hash.startsWith('collaborative-projects-') || hash.startsWith('collab-')) {
-                const parts = hash.replace('collaborative-projects-', '').replace('collab-', '').split('-');
-                activateTab('Collaborative projects', parts[0], parts[1]);
+            } else if (parts[0] === 'collaborative-projects' || parts[0] === 'collaborative' || parts[0] === 'collab') {
+                activateTab('Collaborative projects', parts[1], parts[2]);
+            } else if (parts[0].startsWith('collaborative-projects-') || parts[0].startsWith('collab-')) {
+                const collabParts = parts[0].replace('collaborative-projects-', '').replace('collab-', '').split('-');
+                activateTab('Collaborative projects', collabParts[0], collabParts[1]);
             }
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            if (window.location.hash) {
+            const hasRoute = window.location.pathname !== '/' || Boolean(window.location.hash);
+            if (hasRoute) {
                 entryDot.classList.add('transformed');
                 initializeNavigation();
                 parseHashAndNavigate();
