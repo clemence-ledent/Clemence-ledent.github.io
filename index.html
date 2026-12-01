@@ -432,24 +432,6 @@
         #thank-you-note * { pointer-events: auto; }
     </style>
 
-<!-- Script to dynamically update Favicon and Title color theme -->
-    <script>
-        function updateFaviconAndTheme() {
-            const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const textColor = isDark ? 'white' : 'black';
-            
-            // Generate dynamic SVG data URI with only "Clémence Ledent"
-            const svgFavicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 40"><text x="50%" y="28" font-size="22" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="500" text-anchor="middle" fill="${textColor}">Clémence Ledent</text></svg>`;
-            
-            document.getElementById('dynamic-favicon').href = 'data:image/svg+xml,' + encodeURIComponent(svgFavicon);
-        }
-
-        // Run on load and listen for future browser theme changes
-        window.addEventListener('DOMContentLoaded', () => {
-            updateFaviconAndTheme();
-            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateFaviconAndTheme);
-        });
-    </script>
 </head>
 <body>
 
