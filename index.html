@@ -43,7 +43,25 @@
             font-size: 18px; 
         }
 
-        #main-container { display: flex; width: 100%; min-height: 100vh; }
+        #contact-bg-layer {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: url('/images/artist-statement-website.png');
+            background-size: auto 100vh;
+            background-position: left top;
+            background-repeat: no-repeat;
+            pointer-events: none;
+            z-index: 0;
+        }
+        #contact-bg-layer.active {
+            display: block;
+        }
+
+        #main-container { display: flex; width: 100%; min-height: 100vh; position: relative; z-index: 1; }
         #content-display { width: 82%; padding: 80px 60px; box-sizing: border-box; }
         
         /* The Dots Container & Elements */
@@ -299,21 +317,6 @@
         /* ==========================================================================
            1. CONTACT SECTION (Styling)
            ========================================================================== */
-        .contact-view {
-            position: relative;
-            background-image: url('/images/artist-statement-website.png');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            padding: 36px;
-            border-radius: 2px;
-            max-width: 900px;
-        }
-        .contact-view .blue-text,
-        .contact-view .contact-bio {
-            position: relative;
-            z-index: 1;
-        }
         .blue-text { color: rgb(0, 0, 255); font-weight: 400; line-height: 1.4; }
         .contact-bio { 
             font-weight: 300; 
@@ -450,6 +453,7 @@
 </head>
 <body>
 
+    <div id="contact-bg-layer"></div>
     <div id="entry-dot" class="dot"></div>
     <div id="tab-dots"></div>
     <div id="dot-hover-tooltip"></div>
@@ -1104,18 +1108,21 @@
 
         function renderTab(tabName, autoOpenSub = null, autoOpenSubSub = null) {
             display.innerHTML = '';
+
+            const contactBgLayer = document.getElementById('contact-bg-layer');
+            if (contactBgLayer) {
+                contactBgLayer.classList.toggle('active', tabName === 'Contact');
+            }
             
             if (tabName === 'Contact') {
                 display.innerHTML = `
-                    <div class="contact-view">
-                        <div class="blue-text">
-                            <div>Clémence Ledent</div><div>Brussels, Belgium</div>
-                            <div>ledent.clemence@gmail.com</div>
-                        </div>
-                        <div class="contact-bio">
-                            <p>Clémence Ledent explores the invisible scripts and social codes that define our daily behaviour. Informed by her background in architecture, she examines space, function, and the impact they have on the body. Her practice is scenario-based: each project begins with an autopsy of the structures that determine how we move, wait, listen, or act. Echoing Nathalie Sarraute’s notion of tropisms, she seeks to capture the imperceptible movements beneath the surface, blurring the lines between human agency and ingrained automatisms.</p>
-                            <p>The concept of ‘presence in absence’ is central to her work. By underlining the subtle sounds embedded in our daily gestures, or by deconstructing those gestures into singular happenings, Ledent shifts the spectator into an almost voyeuristic position toward how we carry ourselves. What appears playful or absurd ultimately reveals the orchestrated fragility of how we live with and alongside one another.</p>
-                        </div>
+                    <div class="blue-text">
+                        <div>Clémence Ledent</div><div>Brussels, Belgium</div>
+                        <div>ledent.clemence@gmail.com</div>
+                    </div>
+                    <div class="contact-bio">
+                        <p>Clémence Ledent explores the invisible scripts and social codes that define our daily behaviour. Informed by her background in architecture, she examines space, function, and the impact they have on the body. Her practice is scenario-based: each project begins with an autopsy of the structures that determine how we move, wait, listen, or act. Echoing Nathalie Sarraute’s notion of tropisms, she seeks to capture the minute, imperceptible movements beneath the surface, blurring the lines between human agency and ingrained automatisms.</p>
+                        <p>The concept of ‘presence in absence’ is central to her work. By underlining the subtle sounds embedded in our daily gestures, or by deconstructing those gestures into singular happenings, Ledent shifts the spectator into an almost voyeuristic position toward how we carry ourselves. What appears playful or absurd ultimately reveals the orchestrated fragility of how we live with and alongside one another.</p>
                     </div>`;
             } else if (tabName === 'Works') {
                 display.innerHTML = `<div id="content-area"></div>`;
