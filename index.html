@@ -451,18 +451,136 @@
             pointer-events: none;
         }
         #thank-you-note * { pointer-events: auto; }
+
+        /* ==========================================================================
+           5. MOBILE LAYOUT (Phones <= 768px only)
+           ========================================================================== */
+        @media (max-width: 768px) {
+            body {
+                font-size: 16px;
+            }
+
+            #entry-dot {
+                top: 18px;
+                right: 18px;
+                left: auto;
+                width: 28px;
+                height: 28px;
+            }
+
+            #tab-dots {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                width: 100%;
+                height: auto;
+                padding: 18px 56px 14px 18px;
+                box-sizing: border-box;
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: 16px;
+                background: rgba(255, 255, 255, 0.92);
+                pointer-events: none;
+                z-index: 100;
+            }
+
+            #tab-dots .dot {
+                position: static;
+                width: 28px;
+                height: 28px;
+                flex-shrink: 0;
+            }
+
+            #tab-dots .work-trigger {
+                position: static;
+                width: 26px;
+                height: 26px;
+                font-size: 16px;
+                flex-shrink: 0;
+            }
+
+            #main-container {
+                display: block;
+                width: 100%;
+                min-height: 100vh;
+            }
+
+            #content-display {
+                width: 100%;
+                padding: 78px 18px 90px 18px;
+                box-sizing: border-box;
+            }
+
+            #contact-bg-layer {
+                position: static;
+                display: none;
+                width: 100%;
+                height: 45vh;
+                margin-bottom: 24px;
+                background-image: url('/images/artist-statement-website.png');
+                background-size: contain;
+                background-position: center;
+                background-repeat: no-repeat;
+            }
+            #contact-bg-layer.active {
+                display: block;
+            }
+
+            .contact-content {
+                margin-left: 0;
+            }
+
+            .contact-bio {
+                margin-top: 20px;
+                max-width: 100%;
+            }
+
+            .works-nav {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 14px;
+                margin-bottom: 28px;
+            }
+
+            .kitchen-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .waiting-line-frame {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .text-viewer-frame,
+            .text-viewer-frame.booklet-frame,
+            .text-right-aligner,
+            .text-right-aligner.booklet-aligner {
+                max-width: 92vw;
+                max-height: 75vh;
+            }
+
+            #thank-you-note {
+                position: static;
+                margin-top: 32px;
+                text-align: left;
+            }
+        }
     </style>
 
 </head>
 <body>
 
-    <div id="contact-bg-layer"></div>
     <div id="entry-dot" class="dot"></div>
     <div id="tab-dots"></div>
     <div id="dot-hover-tooltip"></div>
 
     <div id="main-container">
-        <div id="content-display"></div>
+        <div id="content-display">
+            <div id="contact-bg-layer"></div>
+        </div>
     </div>
 
     <!-- Centered Pop-up Text Box for Image Descriptions -->
@@ -501,6 +619,10 @@
         };
         const workKeys = ['residus', 'kitchen', 'waitingline', 'chihuahua', 'boke', 'celebratie', 'abc', 'untitled', 'sunnyside', 'metverwarring'];
 
+        function isMobilePhone() {
+            return window.innerWidth <= 768;
+        }
+
         /* Hover Tooltip Handler for Main Tab Dots */
         const hoverTooltip = document.getElementById('dot-hover-tooltip');
 
@@ -513,16 +635,13 @@
             let left = e.clientX + offset;
             let top = e.clientY + offset;
 
-            // If it overflows the right edge of the window, show it to the left of the cursor
             if (left + tooltipWidth + padding > window.innerWidth) {
                 left = e.clientX - tooltipWidth - offset;
             }
-            // Prevent clipping on the left edge on very narrow screens
             if (left < padding) {
                 left = padding;
             }
 
-            // If it overflows the bottom edge of the window, show it above the cursor
             if (top + tooltipHeight + padding > window.innerHeight) {
                 top = e.clientY - tooltipHeight - offset;
             }
@@ -535,7 +654,7 @@
         }
 
         function showDotTooltip(label, e) {
-            if (!label) return;
+            if (!label || isMobilePhone()) return;
             hoverTooltip.textContent = label;
             hoverTooltip.classList.add('visible');
             positionDotTooltip(e);
@@ -725,7 +844,7 @@
         };
 
         let currentTextKey = null;
-        let currentTextPageIndex = 1; // 1-based page index
+        let currentTextPageIndex = 1;
 
         function openTextViewer(textKey) {
             if (!textConfigs[textKey]) return;
@@ -754,7 +873,6 @@
             const rightImg = document.getElementById('text-viewer-right');
             const aligner = document.getElementById('text-right-aligner');
 
-            // Apply specific class for booklet layout sizing and alignment
             if (config.type === 'booklet') {
                 leftImg.classList.add('booklet-frame');
                 rightImg.classList.add('booklet-frame');
@@ -765,7 +883,6 @@
                 if (aligner) aligner.classList.remove('booklet-aligner');
             }
 
-            // Apply or remove border class based on configuration
             if (config.border) {
                 leftImg.classList.remove('no-border');
                 rightImg.classList.remove('no-border');
@@ -775,13 +892,11 @@
             }
 
             if (config.type === 'single') {
-                // For single page display setup (one page at a time)
                 leftImg.style.display = 'none';
                 rightImg.style.visibility = 'visible';
                 rightImg.style.display = 'block';
                 rightImg.src = `${config.folder}/${currentTextPageIndex}.png`;
             } else {
-                // For booklet display setup (spread with page 1 & final page standalone handling)
                 if (currentTextPageIndex === 1) {
                     leftImg.style.visibility = 'hidden';
                     leftImg.style.display = 'block';
@@ -1031,6 +1146,51 @@
                 ...workKeys.map((key, idx) => ({ type: 'work', key: key, num: idx + 1, id: `work-${key}` }))
             ];
 
+            if (isMobilePhone()) {
+                const topRow = document.createElement('div');
+                topRow.style.display = 'flex';
+                topRow.style.flexDirection = 'row';
+                topRow.style.alignItems = 'center';
+                topRow.style.gap = '14px';
+                topRow.style.width = '100%';
+
+                const subRow = document.createElement('div');
+                subRow.id = 'mobile-work-numbers-row';
+                subRow.style.display = 'none';
+                subRow.style.flexDirection = 'row';
+                subRow.style.alignItems = 'center';
+                subRow.style.flexWrap = 'nowrap';
+                subRow.style.overflowX = 'auto';
+                subRow.style.gap = '10px';
+                subRow.style.marginTop = '12px';
+                subRow.style.width = '100%';
+
+                navItems.forEach((item) => {
+                    const el = document.createElement('div');
+                    if (item.type === 'tab') {
+                        el.className = 'dot';
+                        el.id = item.id;
+                        el.onclick = () => activateTab(item.name);
+                        topRow.appendChild(el);
+                    } else {
+                        el.className = 'work-trigger trigger';
+                        el.id = item.id;
+                        el.textContent = item.num;
+                        el.onclick = () => showWork(item.key);
+                        subRow.appendChild(el);
+                    }
+                });
+
+                container.style.flexDirection = 'column';
+                container.style.alignItems = 'flex-start';
+                container.appendChild(topRow);
+                container.appendChild(subRow);
+                return;
+            }
+
+            container.style.flexDirection = '';
+            container.style.alignItems = '';
+
             let placedCoordinates = [];
             
             navItems.forEach((item) => {
@@ -1082,6 +1242,13 @@
             container.appendChild(thankYouBox);
         }
 
+        function syncMobileWorkRow(show) {
+            const mobileWorkRow = document.getElementById('mobile-work-numbers-row');
+            if (mobileWorkRow) {
+                mobileWorkRow.style.display = show ? 'flex' : 'none';
+            }
+        }
+
         function activateTab(tabName, subTabToOpen = null, subSubTabToOpen = null) {
             if (!tabs.includes(tabName)) return;
             closeTextViewer();
@@ -1096,6 +1263,7 @@
                 if (tabName === 'Works') wt.classList.add('visible');
                 else wt.classList.remove('visible');
             });
+            syncMobileWorkRow(tabName === 'Works');
 
             if (subTabToOpen !== 'residus') {
                 stopResidusAudio();
@@ -1110,7 +1278,11 @@
         }
 
         function renderTab(tabName, autoOpenSub = null, autoOpenSubSub = null) {
+            const existingBg = document.getElementById('contact-bg-layer');
             display.innerHTML = '';
+            if (existingBg) {
+                display.appendChild(existingBg);
+            }
 
             const contactBgLayer = document.getElementById('contact-bg-layer');
             if (contactBgLayer) {
@@ -1118,7 +1290,7 @@
             }
             
             if (tabName === 'Contact') {
-                display.innerHTML = `
+                display.insertAdjacentHTML('beforeend', `
                     <div class="contact-content">
                         <div class="blue-text">
                             <div>Clémence Ledent</div><div>Brussels, Belgium</div>
@@ -1128,21 +1300,21 @@
                             <p>Clémence Ledent explores the invisible scripts and social codes that define our daily behaviour. Informed by her background in architecture, she examines space, function, and the impact they have on the body. Her practice is scenario-based: each project begins with an autopsy of the structures that determine how we move, wait, listen, or act. Echoing Nathalie Sarraute’s notion of tropisms, she seeks to capture the imperceptible movements beneath the surface, blurring the lines between human agency and ingrained automatisms.</p>
                             <p>The concept of ‘presence in absence’ is central to her work. By underlining the subtle sounds embedded in our daily gestures, or by deconstructing those gestures into singular happenings, Ledent shifts the spectator into an almost voyeuristic position toward how we carry ourselves. What appears playful or absurd ultimately reveals the orchestrated fragility of how we live with and alongside one another.</p>
                         </div>
-                    </div>`;
+                    </div>`);
             } else if (tabName === 'Works') {
-                display.innerHTML = `<div id="content-area"></div>`;
+                display.insertAdjacentHTML('beforeend', `<div id="content-area"></div>`);
                 if(autoOpenSub) {
                     showWork(autoOpenSub);
                 } else {
                     document.getElementById('content-area').innerHTML = '';
                 }
             } else if (tabName === 'Collaborative projects') {
-                display.innerHTML = `
+                display.insertAdjacentHTML('beforeend', `
                     <div class="works-nav">
                         <span class="collab-trigger trigger" id="collab-troue" onclick="showCollab('troue')">Le bazar tr<span class="filled-o">o</span>ué</span>
                         <span class="collab-trigger trigger" id="collab-braida" onclick="showCollab('braida')">CAMPO</span>
                         <span class="collab-trigger trigger" id="collab-rotte" onclick="showCollab('rotte')">Alle rotte takken</span>
-                    </div><div id="content-area"></div>`;
+                    </div><div id="content-area"></div>`);
                 if(autoOpenSub) {
                     if(autoOpenSub === 'braida' || autoOpenSub === 'rotte') {
                         showCollab(autoOpenSub, autoOpenSubSub || (autoOpenSub === 'rotte' ? '1' : '2026'));
@@ -1165,6 +1337,7 @@
             if (workDot) workDot.classList.add('active');
 
             document.querySelectorAll('.work-trigger').forEach(wt => wt.classList.add('visible'));
+            syncMobileWorkRow(true);
 
             if (!document.getElementById('content-area')) {
                 display.innerHTML = `<div id="content-area"></div>`;
