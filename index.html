@@ -433,8 +433,8 @@
             const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
             const strokeColor = isDark ? 'white' : 'black';
             
-            // Generate dynamic SVG data URI with corresponding stroke color
-            const svgFavicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="${strokeColor}" stroke-width="10"/><text x="50" y="68" font-size="50" font-family="Helvetica Neue, Arial, sans-serif" font-weight="bold" text-anchor="middle" fill="${strokeColor}">C</text></svg>`;
+            // Generate dynamic SVG data URI with Clémence Ledent's initials (CL)
+            const svgFavicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="${strokeColor}" stroke-width="8"/><text x="50" y="62" font-size="38" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="500" text-anchor="middle" fill="${strokeColor}">CL</text></svg>`;
             
             document.getElementById('dynamic-favicon').href = 'data:image/svg+xml,' + encodeURIComponent(svgFavicon);
         }
@@ -624,7 +624,11 @@
                 info: 'In collaboration with Claude Perischetti and Greta Petiziol</strong>.<br>10 days residency in the Mountains of North Italy.',
                 suboptions: {
                     '2026': ['other/braida/2.png', 'other/braida/21.png', 'other/braida/22.png', 'other/braida/23.png', 'other/braida/24.png', 'other/braida/25.png'],
-                    '2024': ['other/braida/1.JPG', 'other/braida/12.JPG', 'other/braida/13.JPG', 'other/braida/14.JPG', 'other/braida/15.JPG', 'other/braida/16.JPG']
+                    '2024': [
+                        'other/braida/1.JPG', 'other/braida/12.JPG', 'other/braida/13.JPG', 'other/braida/14.JPG', 'other/braida/15.JPG', 'other/braida/16.JPG',
+                        'other/braida/C26-1.jpeg', 'other/braida/C26-2.jpeg', 'other/braida/C26-3.jpeg', 'other/braida/C26-4.jpeg',
+                        'other/braida/C26-5.jpeg', 'other/braida/C26-6.jpeg', 'other/braida/C26-7.jpeg', 'other/braida/C26-8.jpeg'
+                    ]
                 }
             },
             'rotte': {
