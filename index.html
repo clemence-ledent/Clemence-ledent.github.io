@@ -67,6 +67,24 @@
         #entry-dot.transformed { background: #fff; border-color: rgb(0, 0, 255); cursor: default; }
         .dot.active { background: rgb(0, 0, 255); border-color: rgb(0, 0, 255); }
 
+        /* Main Tab Dot Hover Tooltip */
+        #dot-hover-tooltip {
+            display: none;
+            position: fixed;
+            background: #fff;
+            color: #000;
+            font-size: 15px;
+            font-weight: 400;
+            line-height: 1.2;
+            padding: 2px 6px;
+            pointer-events: none;
+            z-index: 500;
+            white-space: nowrap;
+        }
+        #dot-hover-tooltip.visible {
+            display: block;
+        }
+
         /* General Trigger Behavior & Harmonized Top Margins */
         .trigger { cursor: pointer; color: #000; font-weight: 400; white-space: nowrap; width: fit-content; text-decoration: none; }
         .trigger.active { text-decoration: underline; }
@@ -407,6 +425,7 @@
 
     <div id="entry-dot" class="dot"></div>
     <div id="tab-dots"></div>
+    <div id="dot-hover-tooltip"></div>
 
     <div id="main-container">
         <div id="content-display"></div>
@@ -440,8 +459,35 @@
     </div>
 
     <script>
-        const tabs = ['Contact', 'Works', 'Collaborative projects', 'Text'];
+        const tabs = ['Contact', 'Works', 'Collaborative projects'];
+        const tabHoverLabels = {
+            'Contact': 'contact',
+            'Works': 'works',
+            'Collaborative projects': 'projects'
+        };
         const workKeys = ['residus', 'kitchen', 'waitingline', 'chihuahua', 'boke', 'celebratie', 'abc', 'untitled', 'sunnyside', 'metverwarring'];
+
+        /* Hover Tooltip Handler for Main Tab Dots */
+        const hoverTooltip = document.getElementById('dot-hover-tooltip');
+
+        function positionDotTooltip(e) {
+            const offsetX = 12;
+            const offsetY = 12;
+            hoverTooltip.style.left = (e.clientX + offsetX) + 'px';
+            hoverTooltip.style.top = (e.clientY + offsetY) + 'px';
+        }
+
+        function showDotTooltip(label, e) {
+            if (!label) return;
+            hoverTooltip.textContent = label;
+            hoverTooltip.classList.add('visible');
+            positionDotTooltip(e);
+        }
+
+        function hideDotTooltip() {
+            hoverTooltip.classList.remove('visible');
+            hoverTooltip.textContent = '';
+        }
 
         /* Descriptions for Kitchen Images */
         const kitchenDescriptions = {
@@ -900,9 +946,10 @@
 
         function initializeNavigation() {
             container.innerHTML = '';
+            hideDotTooltip();
             
             let navItems = [
-                ...tabs.map(t => ({ type: 'tab', name: t, id: `dot-${t}` })),
+                ...tabs.map(t => ({ type: 'tab', name: t, label: tabHoverLabels[t], id: `dot-${t}` })),
                 ...workKeys.map((key, idx) => ({ type: 'work', key: key, num: idx + 1, id: `work-${key}` }))
             ];
 
@@ -938,6 +985,9 @@
                     el.style.top = posY + 'px';
                     el.style.right = posX + 'px';
                     el.onclick = () => activateTab(item.name);
+                    el.addEventListener('mouseenter', (e) => showDotTooltip(item.label, e));
+                    el.addEventListener('mousemove', positionDotTooltip);
+                    el.addEventListener('mouseleave', hideDotTooltip);
                 } else {
                     el.className = 'work-trigger trigger';
                     el.id = item.id;
@@ -955,6 +1005,7 @@
         }
 
         function activateTab(tabName, subTabToOpen = null, subSubTabToOpen = null) {
+            if (!tabs.includes(tabName)) return;
             closeTextViewer();
 
             document.querySelectorAll('.dot').forEach(d => {
@@ -978,7 +1029,6 @@
             if (tabName === 'Contact') updateHash('Contact');
             else if (tabName === 'Works' && !subTabToOpen) updateHash('Works');
             else if (tabName === 'Collaborative projects' && !subTabToOpen) updateHash('Collaborative projects');
-            else if (tabName === 'Text' && !subTabToOpen) updateHash('Text');
         }
 
         function renderTab(tabName, autoOpenSub = null, autoOpenSubSub = null) {
@@ -1017,15 +1067,6 @@
                 } else {
                     showCollab('troue');
                 }
-            } else if (tabName === 'Text') {
-                display.innerHTML = `
-                    <div class="subnav-container">
-                        <span class="trigger" onclick="openTextViewer('rigiditeit')">Het rigiditeitsgehalte van een tafelgebeuren</span>
-                        <span class="trigger" onclick="openTextViewer('shop')">Boodschap van algemeen nut</span>
-                        <span class="trigger" onclick="openTextViewer('objet')">L'objet trouvé</span>
-                        <span class="trigger" onclick="openTextViewer('ruimte')">De denkbeeldige ruimte</span>
-                        <span class="trigger" onclick="openTextViewer('kantoor')">Kruisbestuiving in kantoorlandschap</span>
-                    </div><div id="content-area"></div>`;
             }
         }
 
@@ -1144,8 +1185,6 @@
             } else if (hash.startsWith('collaborative-projects-') || hash.startsWith('collab-')) {
                 const parts = hash.replace('collaborative-projects-', '').replace('collab-', '').split('-');
                 activateTab('Collaborative projects', parts[0], parts[1]);
-            } else if (hash === 'text') {
-                activateTab('Text');
             }
         }
 
