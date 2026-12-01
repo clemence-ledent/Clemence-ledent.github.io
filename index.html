@@ -481,9 +481,16 @@
            5. MOBILE LAYOUT (Phones <= 768px only)
            ========================================================================== */
         @media (max-width: 768px) {
-            body {
-                font-size: 16px;
+            #content-display {
+                width: 100%;
+                padding: 155px 18px 96px 18px;
+                box-sizing: border-box;
             }
+
+            #content-area {
+                margin-top: 24px;
+            }
+        }
 
             #entry-dot {
                 top: 18px;
@@ -1194,7 +1201,7 @@
             }
             const subRow = document.getElementById('mobile-work-numbers-row');
             const subRowVisible = subRow && subRow.style.display !== 'none';
-            display.style.paddingTop = subRowVisible ? '122px' : '78px';
+            display.style.paddingTop = subRowVisible ? '155px' : '82px';
         }
 
         function initializeNavigation() {
