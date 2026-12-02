@@ -228,6 +228,41 @@
             border: none !important;
         }
 
+        /* Scrollable Two-by-Two Spread View for Chihuahua Text */
+        .chihuahua-scroll-spreads {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 28px;
+            width: 100%;
+            max-height: 82vh;
+            overflow-y: auto;
+            padding: 8px 4px;
+            box-sizing: border-box;
+        }
+        #text-viewer-modal.chihuahua-scroll-mode .chihuahua-scroll-spreads {
+            display: flex;
+        }
+        #text-viewer-modal.chihuahua-scroll-mode #text-spread-wrapper,
+        #text-viewer-modal.chihuahua-scroll-mode #text-right-aligner {
+            display: none !important;
+        }
+        .chihuahua-pair-row {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 16px;
+            width: 100%;
+        }
+        .chihuahua-pair-img {
+            width: 42vw;
+            max-width: 440px;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            flex-shrink: 1;
+        }
+
         /* Text Viewer Overlay / Modal */
         #text-viewer-modal {
             display: none;
@@ -249,6 +284,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            pointer-events: auto;
         }
         #text-viewer-modal.blurred {
             backdrop-filter: blur(4px);
@@ -262,6 +298,10 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            pointer-events: none;
+        }
+
+        .text-booklet-container > * {
             pointer-events: auto;
         }
 
@@ -433,6 +473,7 @@
             margin-top: 25px;
             display: flex;
             flex-direction: column;
+            align-items: flex-start;
             gap: 30px;
             max-width: 1080px;
         }
@@ -442,6 +483,8 @@
             max-height: 85vh;
             object-fit: contain;
             display: block;
+            margin: 0;
+            align-self: flex-start;
             border-radius: 2px;
         }
 
@@ -616,10 +659,31 @@
                 max-height: 75vh;
             }
 
+            .chihuahua-scroll-spreads {
+                max-height: 84vh;
+                gap: 20px;
+            }
+
+            .chihuahua-pair-row {
+                flex-direction: column;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .chihuahua-pair-img {
+                width: 88vw;
+                max-width: 88vw;
+            }
+
             #thank-you-note {
                 position: static;
                 margin-top: 32px;
                 text-align: left;
+            }
+
+            #thank-you-note.mobile-above-content {
+                margin-top: 0;
+                margin-bottom: 18px;
             }
         }
     </style>
@@ -643,8 +707,10 @@
     </div>
 
     <!-- Text Viewer Modal Popup -->
-    <div id="text-viewer-modal">
+    <div id="text-viewer-modal" onclick="handleTextModalBackgroundClick(event)">
         <div class="text-booklet-container">
+            <!-- Scrollable two-by-two spreads for Chihuahua text -->
+            <div id="chihuahua-scroll-spreads" class="chihuahua-scroll-spreads"></div>
             <!-- Booklet image spread container without gap -->
             <div id="text-spread-wrapper" style="display: flex; justify-content: center; gap: 0; align-items: center; width: 100%; position: relative;">
                 <img id="text-viewer-left" class="text-viewer-frame" src="" alt="Text page left">
@@ -809,8 +875,10 @@
         };
 
         const thanksData = {
+            'residus': 'Thanks to Jóhanna Kristbjörg Sigurðardóttir and Puck van der Poel for the in situ feedback during the process.',
             'waitingline': 'Thanks to the visitors to answer the questionnaire',
             'boke': 'Thanks to Puck van der Poel, Merel Van den Eynde, Oona Antonissen, Rinke van der Veen, Elisa Palm, Freek Lannoo, Thomas Joostens',
+            'celebratie': 'Video starring Malou Legrand',
             'abc': 'Thanks to Malou Legrand, Puck van der Poel, Rinke Van Der Veen',
             'sunnyside': 'Pictures: Lars Bernakiewicz'
         };
@@ -855,6 +923,7 @@
         const entryDot = document.getElementById('entry-dot');
         const container = document.getElementById('tab-dots');
         const display = document.getElementById('content-display');
+        const mainContainer = document.getElementById('main-container');
         const contactBgLayer = document.getElementById('contact-bg-layer');
 
         /* Text Image Configs for Booklet and Single Page Viewers */
@@ -900,15 +969,45 @@
         let currentTextKey = null;
         let currentTextPageIndex = 1;
 
+        function renderChihuahuaScrollSpreads(config) {
+            const scrollContainer = document.getElementById('chihuahua-scroll-spreads');
+            if (!scrollContainer) return;
+
+            let rowsHtml = '';
+            for (let i = 1; i <= config.total; i += 2) {
+                const leftSrc = `${config.folder}/${i}.png`;
+                const rightHtml = (i + 1 <= config.total)
+                    ? `<img class="chihuahua-pair-img" src="${config.folder}/${i + 1}.png" alt="Chihuahua text page ${i + 1}">`
+                    : '';
+                rowsHtml += `
+                    <div class="chihuahua-pair-row">
+                        <img class="chihuahua-pair-img" src="${leftSrc}" alt="Chihuahua text page ${i}">
+                        ${rightHtml}
+                    </div>`;
+            }
+
+            scrollContainer.innerHTML = rowsHtml;
+            scrollContainer.scrollTop = 0;
+        }
+
         function openTextViewer(textKey) {
             if (!textConfigs[textKey]) return;
             currentTextKey = textKey;
             currentTextPageIndex = 1;
-            updateTextViewer();
+
             const modal = document.getElementById('text-viewer-modal');
+            const isChihuahua = textKey === 'chihuahua';
+
             if (modal) {
-                modal.classList.toggle('blurred', textKey === 'chihuahua');
+                modal.classList.toggle('chihuahua-scroll-mode', isChihuahua);
+                modal.classList.toggle('blurred', isChihuahua);
                 modal.classList.add('active');
+            }
+
+            if (isChihuahua) {
+                renderChihuahuaScrollSpreads(textConfigs[textKey]);
+            } else {
+                updateTextViewer();
             }
         }
 
@@ -917,6 +1016,19 @@
             if (modal) {
                 modal.classList.remove('active');
                 modal.classList.remove('blurred');
+                modal.classList.remove('chihuahua-scroll-mode');
+            }
+            const scrollContainer = document.getElementById('chihuahua-scroll-spreads');
+            if (scrollContainer) {
+                scrollContainer.innerHTML = '';
+            }
+        }
+
+        function handleTextModalBackgroundClick(event) {
+            if (currentTextKey !== 'chihuahua') return;
+            const clickedImage = event.target.closest('.chihuahua-pair-img');
+            if (!clickedImage) {
+                closeTextViewer();
             }
         }
 
@@ -1177,6 +1289,21 @@
             }
         }
 
+        function positionThankYouNote(thankYouBox, hasNote) {
+            if (!thankYouBox) return;
+            if (isMobilePhone() && hasNote) {
+                thankYouBox.classList.add('mobile-above-content');
+                if (mainContainer && display && thankYouBox.parentNode !== mainContainer) {
+                    mainContainer.insertBefore(thankYouBox, display);
+                }
+            } else {
+                thankYouBox.classList.remove('mobile-above-content');
+                if (container && thankYouBox.parentNode !== container) {
+                    container.appendChild(thankYouBox);
+                }
+            }
+        }
+
         function setThankYouNote(key = null) {
             let thankYouBox = document.getElementById('thank-you-note');
             if (!thankYouBox) {
@@ -1184,11 +1311,9 @@
                 thankYouBox.id = 'thank-you-note';
                 container.appendChild(thankYouBox);
             }
-            if (key && thanksData[key]) {
-                thankYouBox.innerHTML = thanksData[key];
-            } else {
-                thankYouBox.innerHTML = '';
-            }
+            const noteText = (key && thanksData[key]) ? thanksData[key] : '';
+            thankYouBox.innerHTML = noteText;
+            positionThankYouNote(thankYouBox, Boolean(noteText));
         }
 
         function updateMobileContentOffset() {
@@ -1412,6 +1537,8 @@
             document.querySelectorAll('.work-trigger').forEach(wt => wt.classList.add('visible'));
             syncMobileWorkRow(true);
 
+            setThankYouNote(key);
+
             if (!document.getElementById('content-area')) {
                 display.innerHTML = `<div id="content-area"></div>`;
             }
@@ -1436,7 +1563,6 @@
                 updateWachtrijImages();
             }
 
-            setThankYouNote(key);
             updateHash('Works', key);
         }
 
