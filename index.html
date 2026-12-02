@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
     <title>Clémence Ledent</title>
     <meta name="google-site-verification" content="47pKQUKNiLfiB0YzYA75Dx0bHkYyUDsCU6oA0tGKBeY" />
     
@@ -1351,27 +1352,25 @@
         }
 
         function updateHash(mainTab, subKey = null, subSubKey = null) {
-            let targetHash = '';
+            let targetPath = '/';
 
             if (mainTab === 'Works' && subKey) {
                 const workIndex = workKeys.indexOf(subKey);
-                targetHash = 'works/' + (workIndex !== -1 ? workIndex + 1 : subKey);
+                targetPath = '/works/' + (workIndex !== -1 ? workIndex + 1 : subKey);
             } else if (mainTab) {
                 const baseSlug = mainTab.toLowerCase().replace(/\s+/g, '-');
-                targetHash = baseSlug;
+                targetPath = '/' + baseSlug;
                 if (subKey) {
                     if (mainTab === 'Collaborative projects') {
-                        targetHash += '-' + subKey + (subSubKey ? '-' + subSubKey : '');
+                        targetPath += '-' + subKey + (subSubKey ? '-' + subSubKey : '');
                     } else {
-                        targetHash += '/' + subKey;
+                        targetPath += '/' + subKey;
                     }
                 }
             }
 
-            if (targetHash) {
-                window.history.replaceState(null, '', '#' + targetHash);
-            } else {
-                window.history.replaceState(null, '', window.location.pathname);
+            if (window.location.pathname !== targetPath && window.location.protocol !== 'file:') {
+                window.history.replaceState(null, '', targetPath);
             }
         }
 
@@ -1723,9 +1722,9 @@
         }
 
         function parseHashAndNavigate() {
-            const rawHash = window.location.hash.replace(/^#/, '');
             const cleanPath = window.location.pathname.replace(/^\/+|\/+$/g, '');
-            const route = rawHash || (cleanPath !== 'index.html' ? cleanPath : '');
+            const rawHash = window.location.hash.replace(/^#/, '');
+            const route = (cleanPath && !cleanPath.endsWith('.html')) ? cleanPath : rawHash;
             if (!route) return;
 
             const parts = route.split('/').filter(Boolean);
@@ -1758,12 +1757,13 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             const savedPath = sessionStorage.getItem('gh_redirect_path');
-            if (savedPath) {
+            if (savedPath && window.location.protocol !== 'file:') {
                 sessionStorage.removeItem('gh_redirect_path');
-                window.history.replaceState(null, '', '#' + savedPath.replace(/^\/+/, ''));
+                window.history.replaceState(null, '', savedPath);
             }
 
-            const hasRoute = Boolean(window.location.hash);
+            const cleanPath = window.location.pathname.replace(/^\/+|\/+$/g, '');
+            const hasRoute = (cleanPath !== '' && !cleanPath.endsWith('.html')) || Boolean(window.location.hash);
             if (hasRoute) {
                 entryDot.classList.add('transformed');
                 initializeNavigation();
