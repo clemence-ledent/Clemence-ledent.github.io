@@ -7,6 +7,13 @@
     <title>Clémence Ledent</title>
     <meta name="google-site-verification" content="47pKQUKNiLfiB0YzYA75Dx0bHkYyUDsCU6oA0tGKBeY" />
     
+    <!-- Forceer HTTPS op live domein -->
+    <script>
+        if (window.location.protocol === 'http:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+            window.location.replace('https://' + window.location.host + window.location.pathname + window.location.search + window.location.hash);
+        }
+    </script>
+
     <!-- Canonical URL -->
     <link rel="canonical" href="https://clemenceledent.be/">
 
@@ -29,7 +36,7 @@
     <meta name="twitter:description" content="Portfolio of Clémence Ledent (Brussels). Exploring social situations and spaces.">
     <meta name="twitter:image" content="https://clemenceledent.be/images/boke-kaas-1-website.jpg">
 
-    <!-- Structured Data voor Google (zorgt dat Google de juiste naam & site weergeeft) -->
+    <!-- Structured Data voor Google -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -108,15 +115,15 @@
         #main-container { display: flex; width: 100%; min-height: 100vh; position: relative; z-index: 1; }
         #content-display { width: 82%; padding: 80px 60px; box-sizing: border-box; position: relative; z-index: 1; }
         
-        /* The Dots Container & Elements */
+        /* The Dots Container & Elements (volledig transparant zonder rand of kleurverschil) */
         #tab-dots {
             position: fixed;
             top: 0;
             right: 0;
             width: 18%;
             height: 100vh;
-            background: rgba(0, 0, 0, 0.012);
-            border-left: 1px solid rgba(0, 0, 0, 0.06);
+            background: transparent;
+            border-left: none;
             pointer-events: none;
             z-index: 100;
         }
@@ -593,7 +600,7 @@
                 display: flex;
                 flex-direction: column;
                 align-items: flex-start;
-                background: rgba(255, 255, 255, 0.96);
+                background: #fff;
                 border-left: none;
                 pointer-events: none;
                 z-index: 100;
@@ -686,7 +693,7 @@
                 transform: translateX(-50%);
                 margin: 0;
                 padding: 6px 18px;
-                background: rgba(255, 255, 255, 0.95);
+                background: #fff;
                 border: 1px solid #000;
                 border-radius: 2px;
                 z-index: 120;
