@@ -477,8 +477,8 @@
         }
         .work-trigger.visible { display: inline-flex; }
         .work-trigger.active {
-            background: #000; 
-            border: 1.8px solid #000; 
+            background: rgb(0, 0, 255); 
+            border: 1.8px solid rgb(0, 0, 255); 
             border-radius: 50%; 
             color: transparent; 
         }
@@ -851,7 +851,7 @@
             'residus': { 
                 info: `<strong>Residu nr. 1 (Bartsoen)</strong> (2026)<br>In situ sound installation: obsessively tidied conference room, handmade speakers<br><br><em>A staging of presence through absence. Speakers are scattered throughout the space, emitting commonplace sounds of four invisible characters. The work uses ambient sound to trigger a hyper-awareness of the physical space and the bodies that occupy it.</em>
                       <div id="residus-player-container">
-                          <div id="residus-audio-dot" class="dot" onclick="toggleResidusAudio()" title="Play/Pause"></div>
+                          <div id="residus-audio-dot" class="dot" onclick="toggleResidusAudio()"></div>
                           <div id="residus-audio-timer">0:00 / 0:00</div>
                       </div>
                       <audio id="residus-audio-element" preload="metadata" loop>
@@ -957,7 +957,7 @@
                 title: 'Alle rotte takken',
                 info: 'Experimental/musical/ambiant/electronic/theatrical event, once a year, a collaboration.',
                 suboptions: {
-                    '1': 'The first event was organised as part of Cluster Gent and was held at PLEK.',
+                    '1': '<span style="color: rgb(0, 0, 255);">The event was organised as part of Cluster Gent, it was held at PLEK.</span>',
                     '2': ['other/takken/2.jpg', 'other/takken/21.jpg', 'other/takken/22.jpg', 'other/takken/24.JPG', 'other/takken/25.jpg', 'other/takken/26.jpg', 'other/takken/27.jpg', 'other/takken/28.JPG', 'other/takken/29.JPG', 'other/takken/211.JPG', 'other/takken/212.JPG', 'other/takken/213.JPG', 'other/takken/214.JPG', 'other/takken/215.JPG', 'other/takken/216.JPG', 'other/takken/217.JPG', 'other/takken/218.JPG'],
                     '3': ['other/takken/1.jpeg', 'other/takken/10.jpeg', 'other/takken/11.jpeg', 'other/takken/12.jpeg', 'other/takken/13.jpeg', 'other/takken/14.jpeg', 'other/takken/15.jpeg']
                 }
@@ -1249,6 +1249,12 @@
         function bindResidusAudioEvents() {
             const dot = document.getElementById('residus-audio-dot');
             const audio = document.getElementById('residus-audio-element');
+            if (dot) {
+                const tooltipText = '(the recording was spilt between 7 different sound sources placed around the room)';
+                dot.addEventListener('mouseenter', (e) => showDotTooltip(tooltipText, e));
+                dot.addEventListener('mousemove', positionDotTooltip);
+                dot.addEventListener('mouseleave', hideDotTooltip);
+            }
             if (!audio) return;
 
             updateResidusTimerDisplay();
