@@ -135,7 +135,7 @@
             transition: background 0.3s, border-color 0.3s; position: absolute; pointer-events: auto;
         }
         #entry-dot { top: 15%; right: 5%; position: fixed; pointer-events: auto; z-index: 101; }
-        #entry-dot.transformed { background: #fff; border-color: rgb(0, 0, 255); cursor: default; }
+        #entry-dot.transformed { background: transparent; border-color: rgb(0, 0, 255); cursor: default; }
         .dot.active { background: rgb(0, 0, 255); border-color: rgb(0, 0, 255); }
 
         /* Residus Inline Player Styles */
@@ -161,6 +161,14 @@
             font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
             color: #000;
             user-select: none;
+        }
+        #residus-mobile-note {
+            display: none;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.4;
+            color: #000;
+            margin-top: -6px;
         }
 
         /* Main Tab Dot Hover Tooltip */
@@ -477,7 +485,7 @@
         }
         .work-trigger.visible { display: inline-flex; }
         .work-trigger.active {
-            background: rgb(0, 0, 255); 
+            background: transparent; 
             border: 1.8px solid rgb(0, 0, 255); 
             border-radius: 50%; 
             color: transparent; 
@@ -621,6 +629,10 @@
                 flex-shrink: 0;
             }
 
+            #residus-mobile-note {
+                display: block;
+            }
+
             #main-container {
                 display: block;
                 width: 100%;
@@ -629,7 +641,7 @@
 
             #content-display {
                 width: 100%;
-                padding: 155px 18px 96px 18px;
+                padding: 155px 18px 40px 18px;
                 box-sizing: border-box;
             }
 
@@ -725,13 +737,12 @@
 
             #thank-you-note {
                 position: static;
-                margin-top: 32px;
+                padding: 0 18px 48px 18px;
                 text-align: left;
             }
 
-            #thank-you-note.mobile-above-content {
-                margin-top: 0;
-                margin-bottom: 18px;
+            #thank-you-note:empty {
+                display: none;
             }
         }
     </style>
@@ -853,6 +864,7 @@
                       <div id="residus-player-container">
                           <div id="residus-audio-dot" class="dot" onclick="toggleResidusAudio()"></div>
                           <div id="residus-audio-timer">0:00 / 0:00</div>
+                          <div id="residus-mobile-note">(the recording was spilt between 7 different sound sources placed around the room)</div>
                       </div>
                       <audio id="residus-audio-element" preload="metadata" loop>
                           <source src="other/residu_1.mp3" type="audio/mpeg">
@@ -1387,15 +1399,13 @@
             }
         }
 
-        function positionThankYouNote(thankYouBox, hasNote) {
+        function positionThankYouNote(thankYouBox) {
             if (!thankYouBox) return;
-            if (isMobilePhone() && hasNote) {
-                thankYouBox.classList.add('mobile-above-content');
-                if (mainContainer && display && thankYouBox.parentNode !== mainContainer) {
-                    mainContainer.insertBefore(thankYouBox, display);
+            if (isMobilePhone()) {
+                if (mainContainer && thankYouBox.parentNode !== mainContainer) {
+                    mainContainer.appendChild(thankYouBox);
                 }
             } else {
-                thankYouBox.classList.remove('mobile-above-content');
                 if (container && thankYouBox.parentNode !== container) {
                     container.appendChild(thankYouBox);
                 }
@@ -1407,11 +1417,10 @@
             if (!thankYouBox) {
                 thankYouBox = document.createElement('div');
                 thankYouBox.id = 'thank-you-note';
-                container.appendChild(thankYouBox);
             }
             const noteText = (key && thanksData[key]) ? thanksData[key] : '';
             thankYouBox.innerHTML = noteText;
-            positionThankYouNote(thankYouBox, Boolean(noteText));
+            positionThankYouNote(thankYouBox);
         }
 
         function updateMobileContentOffset() {
@@ -1471,6 +1480,7 @@
                 container.style.alignItems = 'flex-start';
                 container.appendChild(topRow);
                 container.appendChild(subRow);
+                setThankYouNote(null);
                 updateMobileContentOffset();
                 return;
             }
@@ -1525,9 +1535,7 @@
                 container.appendChild(el);
             });
 
-            const thankYouBox = document.createElement('div');
-            thankYouBox.id = 'thank-you-note';
-            container.appendChild(thankYouBox);
+            setThankYouNote(null);
         }
 
         function syncMobileWorkRow(show) {
