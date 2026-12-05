@@ -957,11 +957,19 @@
                 title: 'Braida',
                 info: 'In collaboration with Claude Perischetti and Greta Petiziol</strong>.<br>Residency in the Mountains of North Italy.',
                 suboptions: {
-                    '2026': [
-                        'other/braida/C26-1.jpeg', 'other/braida/C26-2.jpeg', 'other/braida/C26-3.jpeg', 'other/braida/C26-4.jpeg',
-                        'other/braida/C26-5.jpeg', 'other/braida/C26-6.jpeg', 'other/braida/C26-7.jpeg', 'other/braida/C26-8.jpeg'
-                    ],
-                    '2024': ['other/braida/1.JPG', 'other/braida/11.JPG', 'other/braida/12.JPG', 'other/braida/13.JPG', 'other/braida/14.JPG', 'other/braida/15.JPG']
+                    '2026': {
+                        note: 'During CAMPO Nr. 3 we invited Alia, Chiara, Filipo, Klaus to participate. The whole was an evening of sharing ideas and impressions, listening to different readings, a performance and ended in music.',
+                        images: [
+                            'other/braida/C26-1.jpeg', 'other/braida/C26-2.jpeg', 'other/braida/C26-3.jpeg', 'other/braida/C26-4.jpeg',
+                            'other/braida/C26-5.jpeg', 'other/braida/C26-6.jpeg', 'other/braida/C26-7.jpeg', 'other/braida/C26-8.jpeg'
+                        ]
+                    },
+                    '2024': {
+                        note: 'During CAMPO Nr. 2 La Seppia was invited to present their new magazine. The scene was imagined as a pilgrimage starting from the house to the middle of the field next to it. The route was subtly suggested by flattening the grass and different scattered art installations.',
+                        images: [
+                            'other/braida/1.JPG', 'other/braida/11.JPG', 'other/braida/12.JPG', 'other/braida/13.JPG', 'other/braida/14.JPG', 'other/braida/15.JPG'
+                        ]
+                    }
                 }
             },
             'rotte': {
@@ -1718,9 +1726,13 @@
                 let bodyHtml = '';
                 if (typeof subContent === 'string') {
                     bodyHtml = `<div style="margin-top: 25px;">${subContent}</div>`;
-                } else {
+                } else if (Array.isArray(subContent)) {
                     let imagesHtml = subContent.map(src => `<img class="collab-stacked-img" src="${src}" alt="Collaborative image">`).join('');
                     bodyHtml = `<div class="collab-stacked-viewer">${imagesHtml}</div>`;
+                } else if (subContent && typeof subContent === 'object') {
+                    let noteHtml = subContent.note ? `<div style="margin-top: 20px;"><em>${subContent.note}</em></div>` : '';
+                    let imagesHtml = (subContent.images || []).map(src => `<img class="collab-stacked-img" src="${src}" alt="Collaborative image">`).join('');
+                    bodyHtml = `${noteHtml}<div class="collab-stacked-viewer">${imagesHtml}</div>`;
                 }
 
                 contentArea.innerHTML = `
